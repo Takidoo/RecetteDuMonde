@@ -1,0 +1,12 @@
+# === Node.js ===
+node_modules/
+.env
+*.log
+
+# === IDE / OS ===
+.vscode/
+.DS_Store
+Thumbs.db
+
+# === Prisma ===
+prisma/dev.db
