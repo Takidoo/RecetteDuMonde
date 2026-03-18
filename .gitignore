@@ -1,12 +1,5 @@
-# === Node.js ===
-node_modules/
+node_modules
+# Keep environment variables out of version control
 .env
-*.log
 
-# === IDE / OS ===
-.vscode/
-.DS_Store
-Thumbs.db
-
-# === Prisma ===
-prisma/dev.db
+/generated/prisma

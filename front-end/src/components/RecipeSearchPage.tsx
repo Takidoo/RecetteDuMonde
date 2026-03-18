@@ -1,10 +1,9 @@
-import { useState, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { Search } from 'lucide-react';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Checkbox } from './ui/checkbox';
 import RecipeCard from './RecipeCard';
-import { mockRecipes } from '../data/mockRecipes';
 import { Recipe, RecipeType, DietType } from '../types/recipe';
 import {
   Dialog,
@@ -20,36 +19,29 @@ export default function RecipeSearchPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTypes, setSelectedTypes] = useState<RecipeType[]>([]);
   const [selectedDiets, setSelectedDiets] = useState<DietType[]>([]);
-  const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
+  const [selectedRecipe, setSelectedRecipe] = useState<Recipe>(null);
+  const [filteredRecipes, setFilteredRecipes] = useState<Recipe>([]);
 
-  const recipeTypes: RecipeType[] = ['entrée', 'plat', 'dessert'];
-  const dietTypes: DietType[] = ['végétarien', 'végétalien', 'sans gluten', 'sans lactose'];
+  const recipeTypes: RecipeType[] = ['Entrée', 'Plat', 'Dessert'];
+  const dietTypes: DietType[] = ['Végétarien', 'Végétalien', 'Sans Gluten', 'Sans Lactose'];
 
-  const filteredRecipes = useMemo(() => {
-    return mockRecipes.filter((recipe) => {
-      // Search filter
-      const matchesSearch = 
-        recipe.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        recipe.region.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        recipe.ingredients.some(ing => ing.toLowerCase().includes(searchTerm.toLowerCase())) ||
-        recipe.description.toLowerCase().includes(searchTerm.toLowerCase());
-
-      if (!matchesSearch) return false;
-
-      // Type filter
-      if (selectedTypes.length > 0 && !selectedTypes.includes(recipe.type)) {
-        return false;
+useEffect(() => {
+  const timeout = setTimeout(() => {
+    async function fetchRecipes() {
+      try {
+        const res = await fetch(`http://localhost:4545/api/getRecipes?search=${searchTerm}`);
+        const data: Recipe[] = await res.json();
+        setFilteredRecipes(data);
+      } catch (error) {
+        console.error("Erreur lors du fetch :", error);
       }
+    }
 
-      // Diet filter
-      if (selectedDiets.length > 0) {
-        const hasAllDiets = selectedDiets.every(diet => recipe.diets.includes(diet));
-        if (!hasAllDiets) return false;
-      }
+    fetchRecipes();
+  }, 500);
 
-      return true;
-    });
-  }, [searchTerm, selectedTypes, selectedDiets]);
+  return () => clearTimeout(timeout); // nettoie le timeout si searchTerm change avant 500ms
+}, [searchTerm]);
 
   const toggleType = (type: RecipeType) => {
     setSelectedTypes(prev =>
@@ -168,7 +160,7 @@ export default function RecipeSearchPage() {
         </div>
       </div>
 
-      {/* Recipe Detail Dialog */}
+
       <Dialog open={!!selectedRecipe} onOpenChange={() => setSelectedRecipe(null)}>
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           {selectedRecipe && (
@@ -188,11 +180,10 @@ export default function RecipeSearchPage() {
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                  <Badge variant="secondary">{selectedRecipe.type}</Badge>
-                  <Badge variant="outline">{selectedRecipe.region}</Badge>
-                  {selectedRecipe.diets.map((diet) => (
-                    <Badge key={diet} variant="outline">{diet}</Badge>
-                  ))}
+                  <Badge variant="secondary">{selectedRecipe.course}</Badge>
+                  <Badge variant="outline">{selectedRecipe.country.name}</Badge>
+                <Badge key="vegan" variant="outline">{selectedRecipe.diet.name}</Badge>
+
                 </div>
 
                 <div className="grid grid-cols-3 gap-4 text-center">
@@ -201,12 +192,8 @@ export default function RecipeSearchPage() {
                     <div>{selectedRecipe.prepTime} min</div>
                   </div>
                   <div>
-                    <div className="text-gray-600">Cuisson</div>
-                    <div>{selectedRecipe.cookTime} min</div>
-                  </div>
-                  <div>
                     <div className="text-gray-600">Portions</div>
-                    <div>{selectedRecipe.servings}</div>
+                    <div>{selectedRecipe.serving} personnes</div>
                   </div>
                 </div>
 
@@ -240,9 +227,9 @@ export default function RecipeSearchPage() {
                   </ol>
                 </div>
 
-                {selectedRecipe.author && (
+                {selectedRecipe.author.name && (
                   <div className="text-sm text-gray-600">
-                    Par {selectedRecipe.author}
+                    {selectedRecipe.author.name}
                   </div>
                 )}
               </div>

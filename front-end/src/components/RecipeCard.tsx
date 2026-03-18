@@ -22,7 +22,7 @@ export default function RecipeCard({ recipe, onClick }: RecipeCardProps) {
       <CardHeader>
         <div className="flex items-start justify-between gap-2">
           <CardTitle>{recipe.name}</CardTitle>
-          <Badge variant="secondary">{recipe.type}</Badge>
+          <Badge variant="secondary">{recipe.course}</Badge>
         </div>
         <CardDescription>{recipe.description}</CardDescription>
       </CardHeader>
@@ -30,29 +30,24 @@ export default function RecipeCard({ recipe, onClick }: RecipeCardProps) {
         <div className="flex items-center gap-4 text-sm text-gray-600">
           <div className="flex items-center gap-1">
             <MapPin className="h-4 w-4" />
-            {recipe.region}
+            France
           </div>
           <div className="flex items-center gap-1">
             <Clock className="h-4 w-4" />
-            {recipe.prepTime + recipe.cookTime} min
+            {recipe.prepTime} min
           </div>
           <div className="flex items-center gap-1">
             <Users className="h-4 w-4" />
-            {recipe.servings}
+            {recipe.serving}
           </div>
         </div>
       </CardContent>
-      {recipe.diets.length > 0 && (
         <CardFooter>
           <div className="flex flex-wrap gap-1">
-            {recipe.diets.map((diet) => (
-              <Badge key={diet} variant="outline" className="text-xs">
-                {diet}
+              <Badge key={recipe.diet} variant="outline" className="text-xs">
               </Badge>
-            ))}
           </div>
         </CardFooter>
-      )}
     </Card>
   );
 }

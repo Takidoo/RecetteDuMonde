@@ -1,20 +1,31 @@
-export type RecipeType = 'entrée' | 'plat' | 'dessert';
-export type DietType = 'végétarien' | 'végétalien' | 'sans gluten' | 'sans lactose';
+export type RecipeType = 'Entrée' | 'Plat' | 'Dessert';
+export type DietType = 'Végétarien' | 'Végétalien' | 'Sans Gluten' | 'Sans Lactose';
 
 export interface Recipe {
-  id: string;
-  name: string;
-  description: string;
-  region: string;
-  type: RecipeType;
-  diets: DietType[];
-  ingredients: string[];
-  instructions: string[];
-  prepTime: number;
-  cookTime: number;
-  servings: number;
-  image: string;
-  author?: string;
+    id: number;
+    name: string;
+    description: string | null;
+    course: string;
+    ingredients: string[];
+    instructions: string[];
+    prepTime: number;
+    serving: number;
+    image: string;
+    countryId: number;
+    dietId: number;
+    authorId: number;
+    likesCount: number;
+    country: {
+        id: number;
+        name: string;
+    };
+    diet: {
+        id: number;
+        name: string;
+    };
+    author: {
+        username: string;
+    };
 }
 
 export interface User {
